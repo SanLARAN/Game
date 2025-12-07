@@ -1,0 +1,56 @@
+body {
+    background-color: var(--tg-theme-bg-color, #1c1c1e);
+    color: var(--tg-theme-text-color, #ffffff);
+    font-family: sans-serif;
+    margin: 0;
+    padding: 10px;
+    user-select: none;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--tg-theme-secondary-bg-color, #2c2c2e);
+    padding: 10px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+#user-profile { display: flex; align-items: center; gap: 10px; }
+#avatar { width: 32px; height: 32px; border-radius: 50%; }
+.resources { font-weight: bold; }
+
+.tabs { display: flex; gap: 5px; margin-bottom: 15px; }
+.tabs button {
+    flex: 1;
+    padding: 10px;
+    background: var(--tg-theme-button-color, #007aff);
+    color: var(--tg-theme-button-text-color, #fff);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    opacity: 0.6;
+}
+.tabs button.active-tab { opacity: 1; font-weight: bold; }
+
+.building, .chest-section, .enemy-card {
+    background: var(--tg-theme-secondary-bg-color, #2c2c2e);
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+button {
+    background: var(--tg-theme-button-color, #3390ec);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 5px;
+}
+
+.attack-btn { background: #ff3b30; width: 100%; padding: 15px; font-size: 18px; }
+#battle-log { margin-top: 10px; font-size: 14px; color: #aaa; }

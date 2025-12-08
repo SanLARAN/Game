@@ -1,119 +1,205 @@
 const tg = window.Telegram.WebApp;
-tg.expand(); // На весь экран
+tg.expand();
 
-// Начальное состояние
-let state = {
-    wood: 100,
-    gold: 100,
-    buildings: { townhall: 1, lumber: 1 },
-    army: [],
-    power: 0
+// Данные игры
+let gameState = {
+    resources: { wood: 200, gold: 200 },
+    power: 0,
+    // Карта 5x5: null - пусто, объект - здание
+    map: Array(25).fill(null), 
+    army: []
 };
 
-// Загрузка данных пользователя
-const user = tg.initDataUnsafe.user;
-if (user) {
-    document.getElementById('username').innerText = user.first_name;
-    // Если есть фото (нужен прокси для отображения, но оставим заглушку если нет)
-    if (user.photo_url) document.getElementById('avatar').src = user.photo_url;
-    else document.getElementById('avatar').style.display = 'none';
+// Конфиг зданий
+const BUILDINGS = {
+    house: { name: "Дом", icon: "🏠", cost: 50, income: 0 },
+    lumber: { name: "Лесопилка", icon: "🛖", cost: 100, income: 1 }, // Дерево в сек
+    barracks: { name: "Казарма", icon: "⛺", cost: 150, income: 0 }
+};
+
+// Инициализация
+function init() {
+    // Получаем юзера
+    const user = tg.initDataUnsafe.user;
+    if (user) {
+        document.getElementById('username').innerText = user.first_name;
+        if(user.photo_url) document.getElementById('avatar').src = user.photo_url;
+    }
+
+    // Ставим Ратушу в центр (12 индекс)
+    gameState.map[12] = { type: 'townhall', lvl: 1, icon: '🏰' };
+    
+    renderResources();
+    renderMap();
+    gameLoop();
 }
 
 // Рендер ресурсов
-function updateUI() {
-    document.getElementById('wood').innerText = Math.floor(state.wood);
-    document.getElementById('gold').innerText = Math.floor(state.gold);
-    document.getElementById('townhall-lvl').innerText = state.buildings.townhall;
-    document.getElementById('lumber-lvl').innerText = state.buildings.lumber;
-    document.getElementById('income').innerText = state.buildings.lumber * 1;
+function renderResources() {
+    document.getElementById('wood').innerText = Math.floor(gameState.resources.wood);
+    document.getElementById('gold').innerText = Math.floor(gameState.resources.gold);
+    document.getElementById('power').innerText = gameState.power;
+}
 
-    // Рендер армии
-    const armyList = document.getElementById('army-list');
-    if (state.army.length > 0) {
-        armyList.innerHTML = state.army.map(u => `<div>${u.icon} ${u.name} (Сила: ${u.power})</div>`).join('');
+// Рендер Карты
+function renderMap() {
+    const grid = document.getElementById('map-grid');
+    grid.innerHTML = ''; // Очистка
+
+    gameState.map.forEach((tile, index) => {
+        const el = document.createElement('div');
+        el.className = 'tile';
+        
+        if (tile) {
+            el.classList.add('building');
+            el.innerHTML = `${tile.icon} <span class="lvl-badge">${tile.lvl}</span>`;
+            el.onclick = () => openBuildingMenu(index);
+        } else {
+            el.classList.add('grass');
+            el.onclick = () => openBuildMenu(index);
+        }
+        
+        grid.appendChild(el);
+    });
+}
+
+// Модальное окно: Строительство
+let selectedTileIndex = -1;
+
+function openBuildMenu(index) {
+    selectedTileIndex = index;
+    const modal = document.getElementById('build-modal');
+    const title = document.getElementById('modal-title');
+    const actions = document.getElementById('build-actions');
+    
+    title.innerText = "Свободная земля";
+    document.getElementById('modal-desc').innerText = "Выберите постройку:";
+    actions.innerHTML = '';
+
+    // Генерация кнопок
+    for (let key in BUILDINGS) {
+        const b = BUILDINGS[key];
+        const btn = document.createElement('button');
+        btn.className = 'action-btn';
+        btn.innerHTML = `${b.icon} ${b.name} (${b.cost}🪵)`;
+        btn.onclick = () => build(key);
+        actions.appendChild(btn);
+    }
+    
+    modal.classList.remove('hidden');
+}
+
+// Модальное окно: Улучшение
+function openBuildingMenu(index) {
+    const tile = gameState.map[index];
+    if (tile.type === 'townhall') {
+        alert("Это ваша база! Защищайте её.");
+        return;
+    }
+
+    // Простая логика улучшения (для примера удаление)
+    if(confirm(`Снести здание ${tile.icon}?`)) {
+        gameState.map[index] = null;
+        renderMap();
     }
 }
 
-// Пассивная добыча
-setInterval(() => {
-    state.wood += state.buildings.lumber * 1;
-    updateUI();
-}, 1000);
-
-// Переключение табов
-window.showTab = function(tabName) {
-    document.querySelectorAll('.content').forEach(el => el.style.display = 'none');
-    document.getElementById(tabName).style.display = 'block';
-
-    document.querySelectorAll('.tabs button').forEach(el => el.classList.remove('active-tab'));
-    event.target.classList.add('active-tab');
+function closeModal() {
+    document.getElementById('build-modal').classList.add('hidden');
 }
 
-// Улучшение зданий
-window.upgradeBuilding = function(type) {
-    let cost = 0;
-    if (type === 'townhall') cost = state.buildings.townhall * 100;
-    if (type === 'lumber') cost = state.buildings.lumber * 50;
-
-    if (state.wood >= cost) {
-        state.wood -= cost;
-        state.buildings[type]++;
-        tg.HapticFeedback.notificationOccurred('success'); // Вибрация
-        updateUI();
+// Логика стройки
+function build(type) {
+    const cost = BUILDINGS[type].cost;
+    if (gameState.resources.wood >= cost) {
+        gameState.resources.wood -= cost;
+        gameState.map[selectedTileIndex] = { 
+            type: type, 
+            lvl: 1, 
+            icon: BUILDINGS[type].icon 
+        };
+        closeModal();
+        renderResources();
+        renderMap();
+        tg.HapticFeedback.impactOccurred('light');
     } else {
-        tg.HapticFeedback.notificationOccurred('error');
-        alert("Не хватает дерева!");
+        tg.showAlert("Не хватает дерева!");
     }
 }
 
-// Гача (Сундуки)
-const units = [
-    { name: "Солдат", power: 10, icon: "🛡️", chance: 0.6 },
-    { name: "Лучник", power: 20, icon: "🏹", chance: 0.3 },
-    { name: "Дракон", power: 100, icon: "🐲", chance: 0.1 }
-];
-
-window.openChest = function() {
-    if (state.gold >= 100) {
-        state.gold -= 100;
-        const rand = Math.random();
-        let unit;
-
-        if (rand < 0.1) unit = units[2]; // Дракон
-        else if (rand < 0.4) unit = units[1]; // Лучник
-        else unit = units[0]; // Солдат
-
-        state.army.push(unit);
-        state.power += unit.power;
-
-        tg.HapticFeedback.impactOccurred('heavy');
-        tg.showPopup({
-            title: 'Новый юнит!',
-            message: `Вы получили: ${unit.icon} ${unit.name}`,
-            buttons: [{type: 'ok'}]
+// Игровой цикл (добыча ресурсов)
+function gameLoop() {
+    setInterval(() => {
+        let woodIncome = 0;
+        gameState.map.forEach(tile => {
+            if (tile && tile.type === 'lumber') woodIncome += tile.lvl;
         });
-        updateUI();
+        
+        gameState.resources.wood += woodIncome;
+        renderResources();
+    }, 1000);
+}
+
+// --- АРМИЯ И ГАЧА ---
+function openChest() {
+    if (gameState.resources.gold >= 100) {
+        gameState.resources.gold -= 100;
+        const units = ["⚔️ Рыцарь", "🏹 Лучник", "🧙 Маг"];
+        const unit = units[Math.floor(Math.random() * units.length)];
+        
+        gameState.army.push(unit);
+        gameState.power += 10;
+        
+        const grid = document.getElementById('army-grid');
+        grid.innerHTML += `<div style="font-size:24px; display:inline-block; margin:5px;">${unit.split(' ')[0]}</div>`;
+        
+        tg.showPopup({ title: 'Улов!', message: `Выпал: ${unit}` });
+        renderResources();
     } else {
-        alert("Не хватает золота!");
+        tg.showAlert("Нужно 100 золота!");
     }
 }
 
-// Атака (PvP симуляция)
-window.attack = function() {
-    // Сила врага (случайная)
-    const enemyPower = Math.floor(Math.random() * (state.power + 50));
-    const log = document.getElementById('battle-log');
-
-    tg.HapticFeedback.impactOccurred('medium');
-
-    if (state.power > enemyPower) {
-        const loot = Math.floor(Math.random() * 200);
-        state.gold += loot;
-        log.innerHTML = `<span style="color:#4cd964">Победа! Враг: ${enemyPower} силы. Награблено: ${loot} 💰</span>`;
-    } else {
-        log.innerHTML = `<span style="color:#ff3b30">Поражение... Враг оказался сильнее (${enemyPower}).</span>`;
-    }
-    updateUI();
+// --- UI Навигация ---
+window.toggleScreen = function(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+    document.getElementById(screenId).classList.remove('hidden');
+    
+    // Если открыли битву, генерируем врагов
+    if (screenId === 'battle-screen') generateEnemies();
 }
 
-updateUI();
+window.showMap = function() {
+    document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+}
+
+// Генерация списка врагов
+function generateEnemies() {
+    const list = document.getElementById('enemy-list');
+    list.innerHTML = '';
+    
+    for(let i=0; i<3; i++) {
+        const power = Math.floor(Math.random() * 100) + 10;
+        const div = document.createElement('div');
+        div.className = 'enemy-card';
+        div.innerHTML = `
+            <div>👿 Форт Гоблина (Сила: ${power})</div>
+            <button class="action-btn" style="width:auto; padding:5px 10px;" onclick="attack(${power})">⚔️</button>
+        `;
+        list.appendChild(div);
+    }
+}
+
+window.attack = function(enemyPower) {
+    if (gameState.power >= enemyPower) {
+        const loot = Math.floor(Math.random() * 50) + 10;
+        gameState.resources.gold += loot;
+        tg.showAlert(`Победа! Вы украли ${loot} золота.`);
+        renderResources();
+    } else {
+        tg.showAlert("Ваша армия слишком слаба!");
+    }
+}
+
+// Старт
+init();

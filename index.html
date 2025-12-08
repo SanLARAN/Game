@@ -3,64 +3,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Fortress Clash</title>
+    <title>Fortress Lords</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="header">
-        <div id="user-profile">
-            <img id="avatar" src="" alt="Avatar">
-            <span id="username">Игрок</span>
+    <!-- Верхняя панель ресурсов -->
+    <div class="top-bar">
+        <div class="user-info">
+            <img id="avatar" src="https://via.placeholder.com/40" alt="Ava">
+            <span id="username">Lords</span>
         </div>
         <div class="resources">
-            <span>🪵 <span id="wood">0</span></span>
-            <span>💰 <span id="gold">0</span></span>
+            <div class="res-item">🪵 <span id="wood">0</span></div>
+            <div class="res-item">💰 <span id="gold">0</span></div>
+            <div class="res-item">⚔️ <span id="power">0</span></div>
         </div>
     </div>
 
-    <div class="game-area">
-        <!-- Табы -->
-        <div class="tabs">
-            <button onclick="showTab('base')" class="active-tab">🏰 База</button>
-            <button onclick="showTab('army')">⚔️ Армия</button>
-            <button onclick="showTab('battle')">🔥 Бой</button>
+    <!-- Основная область игры (Карта) -->
+    <div id="game-viewport">
+        <div id="map-grid">
+            <!-- Клетки генерируются JS -->
         </div>
+    </div>
 
-        <!-- Вкладка Базы -->
-        <div id="base" class="content active">
-            <div class="building">
-                <h3>Ратуша (Ур. <span id="townhall-lvl">1</span>)</h3>
-                <button onclick="upgradeBuilding('townhall')">Улучшить (100 🪵)</button>
-            </div>
-            <div class="building">
-                <h3>Лесопилка (Ур. <span id="lumber-lvl">1</span>)</h3>
-                <p>Добыча: <span id="income">1</span>/сек</p>
-                <button onclick="upgradeBuilding('lumber')">Улучшить (50 🪵)</button>
-            </div>
+    <!-- Интерфейс битвы (Скрыт по умолчанию) -->
+    <div id="battle-screen" class="screen hidden">
+        <div class="battle-header">Карта Королевства</div>
+        <div class="enemy-list" id="enemy-list">
+            <!-- Враги -->
         </div>
+        <button class="close-btn" onclick="toggleScreen('battle-screen')">Назад на базу</button>
+    </div>
 
-        <!-- Вкладка Армии -->
-        <div id="army" class="content" style="display:none;">
-            <div class="chest-section">
-                <h3>Сундук рекрута</h3>
-                <p>Цена: 100 💰</p>
-                <button onclick="openChest()">Открыть сундук 🎁</button>
-            </div>
-            <div id="army-list">
-                <!-- Сюда будут падать юниты -->
-                <p>Ваша армия пуста.</p>
-            </div>
+    <!-- Интерфейс Армии (Скрыт) -->
+    <div id="army-screen" class="screen hidden">
+        <h2>Казарма</h2>
+        <div class="gacha-container">
+            <div class="chest">🎁</div>
+            <button onclick="openChest()">Открыть сундук (100💰)</button>
         </div>
+        <div class="army-grid" id="army-grid"></div>
+        <button class="close-btn" onclick="toggleScreen('army-screen')">Назад</button>
+    </div>
 
-        <!-- Вкладка Боя -->
-        <div id="battle" class="content" style="display:none;">
-            <h3>Поиск противника</h3>
-            <div class="enemy-card">
-                <div class="enemy-info">Враг: 😈 Злобный Гоблин</div>
-                <button class="attack-btn" onclick="attack()">Атаковать!</button>
-            </div>
-            <div id="battle-log"></div>
+    <!-- Нижнее меню навигации -->
+    <div class="bottom-nav">
+        <button onclick="showMap()">🏰 База</button>
+        <button onclick="toggleScreen('army-screen')">⚔️ Армия</button>
+        <button onclick="toggleScreen('battle-screen')">🌍 Карта мира</button>
+    </div>
+
+    <!-- Модальное окно постройки -->
+    <div id="build-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3 id="modal-title">Пустая земля</h3>
+            <p id="modal-desc">Что построить?</p>
+            <div id="build-actions"></div>
+            <button class="close-modal" onclick="closeModal()">Закрыть</button>
         </div>
     </div>
 

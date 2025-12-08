@@ -1,12 +1,11 @@
-<!-- webapp/index.html -->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>TrustyBot</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div id="app">
@@ -20,17 +19,17 @@
         <!-- Экран профиля -->
         <section id="profile" class="screen active">
             <div class="profile-header">
-                <div class="avatar" id="avatar"></div>
+                <div class="avatar" id="avatar">?</div>
                 <h2 id="username">Загрузка...</h2>
                 <span class="user-id" id="user-id"></span>
             </div>
-
+            
             <div class="rating-card">
                 <div class="rating-value" id="rating">0</div>
                 <div class="rating-label">Рейтинг</div>
                 <div class="rank-badge" id="rank">Загрузка...</div>
             </div>
-
+            
             <div class="stats-row">
                 <div class="stat">
                     <span class="stat-value positive" id="positive">0</span>
@@ -41,50 +40,68 @@
                     <span class="stat-label">👎 Негатив</span>
                 </div>
             </div>
-
-            <div class="chart-container">
-                <h3>📈 История рейтинга</h3>
-                <canvas id="rating-chart"></canvas>
+            
+            <div class="info-card">
+                <h3>📊 Статистика</h3>
+                <div class="info-row">
+                    <span>Всего отзывов:</span>
+                    <span id="total-reviews">0</span>
+                </div>
+                <div class="info-row">
+                    <span>В системе с:</span>
+                    <span id="member-since">-</span>
+                </div>
             </div>
         </section>
 
         <!-- Экран отзывов -->
         <section id="reviews" class="screen">
+            <h2 class="section-title">💬 Отзывы обо мне</h2>
             <div class="reviews-list" id="reviews-list">
-                <!-- Отзывы загружаются динамически -->
+                <div class="empty-state">
+                    <span class="empty-icon">📭</span>
+                    <p>Отзывов пока нет</p>
+                </div>
             </div>
-            <button class="load-more" id="load-more">Загрузить ещё</button>
+            <button class="load-more" id="load-more" style="display: none;">Загрузить ещё</button>
         </section>
 
         <!-- Экран поиска -->
         <section id="search" class="screen">
+            <h2 class="section-title">🔍 Проверить пользователя</h2>
+            
             <div class="search-box">
                 <input type="text" id="search-input" placeholder="@username или ID">
                 <button id="search-btn">🔍</button>
             </div>
-
+            
             <div class="search-results" id="search-results"></div>
-
+            
+            <!-- Форма отзыва -->
             <div class="write-review" id="write-review" style="display: none;">
-                <h3>Написать отзыв</h3>
+                <h3>✍️ Написать отзыв</h3>
                 <div class="target-user" id="target-user"></div>
-
-                <div class="star-rating">
+                
+                <div class="star-rating" id="star-rating">
                     <span class="star" data-value="1">⭐</span>
                     <span class="star" data-value="2">⭐</span>
                     <span class="star" data-value="3">⭐</span>
                     <span class="star" data-value="4">⭐</span>
                     <span class="star" data-value="5">⭐</span>
                 </div>
-
-                <textarea id="review-text" placeholder="Расскажите о вашем опыте..."></textarea>
-
-                <button id="submit-review" class="btn-primary">Отправить отзыв</button>
+                <p class="rating-hint" id="rating-hint">Выберите оценку</p>
+                
+                <textarea id="review-text" placeholder="Расскажите о вашем опыте (необязательно)..."></textarea>
+                
+                <button id="submit-review" class="btn-primary" disabled>Отправить отзыв</button>
+                <button id="cancel-review" class="btn-secondary">Отмена</button>
             </div>
         </section>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="/js/app.js"></script>
+    <!-- Toast уведомления -->
+    <div id="toast" class="toast"></div>
+
+    <script src="app.js"></script>
 </body>
 </html>

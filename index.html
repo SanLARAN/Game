@@ -1,70 +1,90 @@
+<!-- webapp/index.html -->
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Fortress Lords</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>TrustyBot</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <!-- Верхняя панель ресурсов -->
-    <div class="top-bar">
-        <div class="user-info">
-            <img id="avatar" src="https://via.placeholder.com/40" alt="Ava">
-            <span id="username">Lords</span>
-        </div>
-        <div class="resources">
-            <div class="res-item">🪵 <span id="wood">0</span></div>
-            <div class="res-item">💰 <span id="gold">0</span></div>
-            <div class="res-item">⚔️ <span id="power">0</span></div>
-        </div>
+    <div id="app">
+        <!-- Навигация -->
+        <nav class="nav-tabs">
+            <button class="tab active" data-tab="profile">👤 Профиль</button>
+            <button class="tab" data-tab="reviews">💬 Отзывы</button>
+            <button class="tab" data-tab="search">🔍 Поиск</button>
+        </nav>
+
+        <!-- Экран профиля -->
+        <section id="profile" class="screen active">
+            <div class="profile-header">
+                <div class="avatar" id="avatar"></div>
+                <h2 id="username">Загрузка...</h2>
+                <span class="user-id" id="user-id"></span>
+            </div>
+            
+            <div class="rating-card">
+                <div class="rating-value" id="rating">0</div>
+                <div class="rating-label">Рейтинг</div>
+                <div class="rank-badge" id="rank">Загрузка...</div>
+            </div>
+            
+            <div class="stats-row">
+                <div class="stat">
+                    <span class="stat-value positive" id="positive">0</span>
+                    <span class="stat-label">👍 Позитив</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value negative" id="negative">0</span>
+                    <span class="stat-label">👎 Негатив</span>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <h3>📈 История рейтинга</h3>
+                <canvas id="rating-chart"></canvas>
+            </div>
+        </section>
+
+        <!-- Экран отзывов -->
+        <section id="reviews" class="screen">
+            <div class="reviews-list" id="reviews-list">
+                <!-- Отзывы загружаются динамически -->
+            </div>
+            <button class="load-more" id="load-more">Загрузить ещё</button>
+        </section>
+
+        <!-- Экран поиска -->
+        <section id="search" class="screen">
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="@username или ID">
+                <button id="search-btn">🔍</button>
+            </div>
+            
+            <div class="search-results" id="search-results"></div>
+            
+            <div class="write-review" id="write-review" style="display: none;">
+                <h3>Написать отзыв</h3>
+                <div class="target-user" id="target-user"></div>
+                
+                <div class="star-rating">
+                    <span class="star" data-value="1">⭐</span>
+                    <span class="star" data-value="2">⭐</span>
+                    <span class="star" data-value="3">⭐</span>
+                    <span class="star" data-value="4">⭐</span>
+                    <span class="star" data-value="5">⭐</span>
+                </div>
+                
+                <textarea id="review-text" placeholder="Расскажите о вашем опыте..."></textarea>
+                
+                <button id="submit-review" class="btn-primary">Отправить отзыв</button>
+            </div>
+        </section>
     </div>
 
-    <!-- Основная область игры (Карта) -->
-    <div id="game-viewport">
-        <div id="map-grid">
-            <!-- Клетки генерируются JS -->
-        </div>
-    </div>
-
-    <!-- Интерфейс битвы (Скрыт по умолчанию) -->
-    <div id="battle-screen" class="screen hidden">
-        <div class="battle-header">Карта Королевства</div>
-        <div class="enemy-list" id="enemy-list">
-            <!-- Враги -->
-        </div>
-        <button class="close-btn" onclick="toggleScreen('battle-screen')">Назад на базу</button>
-    </div>
-
-    <!-- Интерфейс Армии (Скрыт) -->
-    <div id="army-screen" class="screen hidden">
-        <h2>Казарма</h2>
-        <div class="gacha-container">
-            <div class="chest">🎁</div>
-            <button onclick="openChest()">Открыть сундук (100💰)</button>
-        </div>
-        <div class="army-grid" id="army-grid"></div>
-        <button class="close-btn" onclick="toggleScreen('army-screen')">Назад</button>
-    </div>
-
-    <!-- Нижнее меню навигации -->
-    <div class="bottom-nav">
-        <button onclick="showMap()">🏰 База</button>
-        <button onclick="toggleScreen('army-screen')">⚔️ Армия</button>
-        <button onclick="toggleScreen('battle-screen')">🌍 Карта мира</button>
-    </div>
-
-    <!-- Модальное окно постройки -->
-    <div id="build-modal" class="modal hidden">
-        <div class="modal-content">
-            <h3 id="modal-title">Пустая земля</h3>
-            <p id="modal-desc">Что построить?</p>
-            <div id="build-actions"></div>
-            <button class="close-modal" onclick="closeModal()">Закрыть</button>
-        </div>
-    </div>
-
-    <script src="script.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/js/app.js"></script>
 </body>
 </html>
